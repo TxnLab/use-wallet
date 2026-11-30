@@ -4,6 +4,7 @@
     "config:recommended",
     ":pinAllExceptPeerDependencies",
     ":semanticCommitTypeAll(chore)",
+    "helpers:pinGitHubActionDigests",
     "schedule:weekly"
   ],
   "dependencyDashboard": {
@@ -85,6 +86,15 @@
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
       "matchStrings": ["\\s+version:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "npm install -g npm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "npm",
       "datasourceTemplate": "npm"
     }
   ]
