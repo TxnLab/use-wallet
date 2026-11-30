@@ -43,11 +43,11 @@
     "dist"
   ],
   "dependencies": {
-    "@tanstack/react-store": "0.11.2",
+    "@tanstack/react-store": "0.11.4",
     "@txnlab/use-wallet": "workspace:*"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "algosdk": "3.9.0",
     "jsdom": "26.1.0",
     "react": "19.3.1",
