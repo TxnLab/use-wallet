@@ -23,13 +23,18 @@ const mockWeb3AuthProvider = {
   request: vi.fn()
 }
 
-// Mock Web3Auth Modal client (v10: initModal() replaced by init())
+// Mock Web3Auth Modal client (v11: the provider is on `connection`, and there
+// is no `provider` getter)
+const mockWeb3AuthConnection = {
+  ethereumProvider: mockWeb3AuthProvider
+}
+
 const mockWeb3Auth = {
   init: vi.fn(),
   connect: vi.fn(),
   logout: vi.fn(),
   connected: false,
-  provider: null as typeof mockWeb3AuthProvider | null,
+  connection: null as typeof mockWeb3AuthConnection | null,
   getUserInfo: vi.fn()
 }
 
@@ -89,12 +94,12 @@ describe('Web3AuthAdapter', () => {
 
     // Reset mock Web3Auth Modal state
     mockWeb3Auth.connected = false
-    mockWeb3Auth.provider = null
+    mockWeb3Auth.connection = null
     mockWeb3Auth.init.mockResolvedValue(undefined)
     mockWeb3Auth.connect.mockImplementation(async () => {
       mockWeb3Auth.connected = true
-      mockWeb3Auth.provider = mockWeb3AuthProvider
-      return mockWeb3AuthProvider
+      mockWeb3Auth.connection = mockWeb3AuthConnection
+      return mockWeb3AuthConnection
     })
     mockWeb3Auth.logout.mockResolvedValue(undefined)
     mockWeb3Auth.getUserInfo.mockResolvedValue({ email: 'test@example.com' })
@@ -336,7 +341,7 @@ describe('Web3AuthAdapter', () => {
 
       // Web3Auth not connected - but that's okay for lazy resume
       mockWeb3Auth.connected = false
-      mockWeb3Auth.provider = null
+      mockWeb3Auth.connection = null
 
       await wallet.resumeSession()
 
@@ -764,7 +769,7 @@ describe('Web3AuthAdapter', () => {
 
       // Simulate session expiry
       mockWeb3Auth.connected = false
-      mockWeb3Auth.provider = null
+      mockWeb3Auth.connection = null
 
       // Reset mock to track new calls
       vi.mocked(mockWeb3Auth.connect).mockClear()
@@ -772,8 +777,8 @@ describe('Web3AuthAdapter', () => {
       // Re-enable for reconnection
       mockWeb3Auth.connect.mockImplementation(async () => {
         mockWeb3Auth.connected = true
-        mockWeb3Auth.provider = mockWeb3AuthProvider
-        return mockWeb3AuthProvider
+        mockWeb3Auth.connection = mockWeb3AuthConnection
+        return mockWeb3AuthConnection
       })
 
       const txn = makePayTxn()
@@ -788,7 +793,7 @@ describe('Web3AuthAdapter', () => {
 
       // Simulate session expiry
       mockWeb3Auth.connected = false
-      mockWeb3Auth.provider = null
+      mockWeb3Auth.connection = null
 
       // Modal returns null (user cancelled)
       mockWeb3Auth.connect.mockResolvedValueOnce(null)
@@ -858,13 +863,13 @@ describe('Web3AuthAdapter', () => {
     it('should re-authenticate if session expired', async () => {
       // Simulate session expiry
       mockWeb3Auth.connected = false
-      mockWeb3Auth.provider = null
+      mockWeb3Auth.connection = null
 
       vi.mocked(mockWeb3Auth.connect).mockClear()
       mockWeb3Auth.connect.mockImplementation(async () => {
         mockWeb3Auth.connected = true
-        mockWeb3Auth.provider = mockWeb3AuthProvider
-        return mockWeb3AuthProvider
+        mockWeb3Auth.connection = mockWeb3AuthConnection
+        return mockWeb3AuthConnection
       })
 
       await wallet.withPrivateKey(async (secretKey) => {
