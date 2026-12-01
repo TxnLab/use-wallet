@@ -1,3 +1,9 @@
+## [5.4.3](https://github.com/TxnLab/use-wallet/compare/v5.4.2...v5.4.3) (2026-12-01)
+
+### Bug Fixes
+
+* **web3auth:** update Web3Auth modal SDK to v11 ([#463](https://github.com/TxnLab/use-wallet/issues/463)) ([e24d32d](https://github.com/TxnLab/use-wallet/commit/e24d32dae9def792cb6de11a9ce3cd2ea02c1867))
+
 ## [5.4.2](https://github.com/TxnLab/use-wallet/compare/v5.4.1...v5.4.2) (2026-11-24)
 
 
