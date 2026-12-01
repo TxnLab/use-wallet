@@ -37,10 +37,14 @@ export default {
       '@semantic-release/exec',
       {
         prepareCmd: 'node scripts/update-versions.mjs ${nextRelease.version}',
-        publishCmd: 'node scripts/publish-packages.mjs'
+        // Stages on npm; nothing is live until approved with
+        // `pnpm release:approve`
+        publishCmd: 'node scripts/stage-packages.mjs'
       }
     ],
-    ['@semantic-release/github'],
+    // A draft until the npm packages are approved; scripts/approve-staged.mjs
+    // publishes it, which also triggers the Discord announcement
+    ['@semantic-release/github', { draftRelease: true }],
     [
       '@semantic-release/git',
       {
