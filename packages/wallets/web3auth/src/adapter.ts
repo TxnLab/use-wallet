@@ -63,12 +63,22 @@ interface IWeb3AuthUserInfo {
   aggregateVerifier?: string
 }
 
+/**
+ * Modal SDK v11 connection. The provider that serves `private_key` is
+ * `ethereumProvider`, whatever the chain. v11 removed the `provider` getter
+ * that v10 had on the Web3Auth instance.
+ */
+interface IWeb3AuthConnection {
+  ethereumProvider: IWeb3AuthProvider | null
+}
+
 interface IWeb3AuthModal {
   init(): Promise<void>
-  connect(): Promise<IWeb3AuthProvider | null>
+  connect(): Promise<IWeb3AuthConnection | null>
   logout(): Promise<void>
   connected: boolean
-  provider: IWeb3AuthProvider | null
+  /** Throws while a connected connector isn't ready yet */
+  readonly connection: IWeb3AuthConnection | null
   getUserInfo(): Promise<Partial<IWeb3AuthUserInfo>>
 }
 
@@ -278,7 +288,7 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
   // ---------- Client Initialization ---------------------------------- //
 
   /**
-   * Initialize the Web3Auth client (v10 Modal SDK)
+   * Initialize the Web3Auth client (v11 Modal SDK)
    */
   private async initializeClient(): Promise<IWeb3AuthModal> {
     this.logger.info('Initializing Web3Auth client...')
@@ -294,7 +304,7 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
       throw new Error('Web3Auth package not found. Please install @web3auth/modal')
     }
 
-    // v10: Chain config and provider are handled internally for non-EVM chains.
+    // v10+: Chain config and provider are handled internally for non-EVM chains.
     // Only clientId, web3AuthNetwork, and uiConfig are needed.
     const web3auth = new Web3Auth({
       clientId: this.options.clientId,
@@ -375,7 +385,7 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
    */
   private async getSecureKey(): Promise<SecureKeyContainer> {
     // Get the provider from either the modal SDK or SFA SDK
-    const provider = this.usingSFA ? this.web3authSFA?.provider : this.web3auth?.provider
+    const provider = this.usingSFA ? this.web3authSFA?.provider : this.getModalProvider()
 
     if (!provider) {
       throw new Error('Web3Auth not connected')
@@ -410,6 +420,19 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
   }
 
   /**
+   * The modal SDK's provider for the active connection, or null when there
+   * isn't one.
+   */
+  private getModalProvider(): IWeb3AuthProvider | null {
+    try {
+      return this.web3auth?.connection?.ethereumProvider ?? null
+    } catch {
+      // The `connection` getter throws while the connector isn't ready
+      return null
+    }
+  }
+
+  /**
    * Convert a hex string to Uint8Array
    */
   private hexToBytes(hex: string): Uint8Array {
@@ -431,7 +454,7 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
     if (this.usingSFA) {
       return Boolean(this.web3authSFA?.connected && this.web3authSFA?.provider)
     }
-    return Boolean(this.web3auth?.connected && this.web3auth?.provider)
+    return Boolean(this.web3auth?.connected && this.getModalProvider())
   }
 
   /**
@@ -538,9 +561,9 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
       }
     }
 
-    const provider = await web3auth.connect()
+    const connection = await web3auth.connect()
 
-    if (!provider) {
+    if (!connection?.ethereumProvider) {
       throw new Error('Re-authentication cancelled or failed')
     }
 
@@ -665,7 +688,8 @@ export class Web3AuthAdapter extends BaseWallet<Web3AuthOptions> {
       } else {
         // Standard modal connection
         const web3auth = this.web3auth || (await this.initializeClient())
-        provider = await web3auth.connect()
+        const connection = await web3auth.connect()
+        provider = connection?.ethereumProvider ?? null
 
         this.usingSFA = false
 
