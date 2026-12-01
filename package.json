@@ -29,6 +29,7 @@
     "example:nuxt": "pnpm --filter \"./examples/nuxt\" dev",
     "example:svelte": "pnpm --filter \"./examples/svelte\" dev",
     "publint": "pnpm -r --filter \"./packages/**\" exec publint",
+    "release:approve": "node scripts/approve-staged.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
