@@ -720,7 +720,9 @@ For more information, see:
 
 Post-quantum (Falcon-1024) accounts pay more per transaction: each transaction authorized by a Falcon key costs an extra 2× the minimum fee, so a 0 ALGO payment from a Falcon account needs 3,000 µALGO when the minimum fee is 1,000. The suggested params from `getTransactionParams()` don't know who will sign, so a transaction built with the suggested fee is rejected when a Falcon account signs it.
 
-To find the fee a transaction needs, simulate it before signing. `useWallet` also returns an `emptyTransactionSigner`, a `TransactionSigner` that doesn't prompt the wallet: it returns each transaction with its sender's empty signature (the one the wallet advertised for the account when it connected), and the results can't be submitted. Simulating with `allowEmptySignatures` (and `fixSigners`, for rekeyed accounts) reports the group's `groupUsage`, its fee requirement in millionths of the minimum fee, including inner transactions. It's reported even if the simulation fails for another reason, such as an unfunded account.
+To find the fee a transaction needs, simulate it before signing. `useWallet` also returns an `emptyTransactionSigner`, a `TransactionSigner` that doesn't prompt the wallet: it returns each transaction with its sender's empty signature (the one the wallet advertised for the account when it connected), and the results can't be submitted. Simulating with `allowEmptySignatures` (and `fixSigners`, for rekeyed accounts) reports the group's `groupUsage`, its fee requirement in millionths of the minimum fee, counting the transactions that ran.
+
+That's the group's full requirement only when the simulation succeeds. An app call's inner transactions are paid from the fees the group pays. When those run out, the simulation stops at the first inner transaction that can't be paid, and `groupUsage` doesn't count it or any inner transaction after it (top-level transactions are always counted). To count everything, simulate with extra fee so the whole group runs, then set the fee from `groupUsage`, which doesn't grow with the surplus.
 
 ```typescript
 import algosdk from 'algosdk'
@@ -729,10 +731,17 @@ async function estimateFee(
   client: algosdk.Algodv2,
   txn: algosdk.Transaction,
   emptySigner: algosdk.TransactionSigner,
-  minFee: bigint
+  minFee: bigint,
+  // Extra minimum fees to simulate with: 2 covers a Falcon signer. For an
+  // app call, add 1 for each inner transaction it may make
+  extraMinFees = 2
 ) {
+  // Simulate a copy that pays enough for every transaction to run
+  const simTxn = algosdk.decodeUnsignedTransaction(algosdk.encodeUnsignedTransaction(txn))
+  simTxn.fee = txn.fee + BigInt(extraMinFees) * minFee
+
   const atc = new algosdk.AtomicTransactionComposer()
-  atc.addTransaction({ txn, signer: emptySigner })
+  atc.addTransaction({ txn: simTxn, signer: emptySigner })
   const { simulateResponse } = await atc.simulate(
     client,
     new algosdk.modelsv2.SimulateRequest({
@@ -742,7 +751,9 @@ async function estimateFee(
     })
   )
 
-  const { groupUsage } = simulateResponse.txnGroups[0]
+  // A failed simulation under-reports, so don't return a fee from it
+  const { groupUsage, failedAt, failureMessage } = simulateResponse.txnGroups[0]
+  if (failedAt) throw new Error(`Simulation failed: ${failureMessage}`)
   if (groupUsage === undefined) return txn.fee
   const fee = BigInt(Math.ceil((groupUsage * Number(minFee)) / 1_000_000))
 
@@ -771,7 +782,9 @@ const signedTxns = await signTransactions([txn])
 In Vue, Solid and Svelte, pass `algodClient.value`, `algodClient()` or `algodClient.current`. Without a framework adapter, `WalletManager` and each wallet have an `emptyTransactionSigner` too. The [example projects](../resources/example-projects.md) estimate the fee this way before sending.
 
 {% hint style="info" %}
-* **Groups:** `groupUsage` covers the whole group, and fees pool across a group, so one transaction can pay the total. A group ID depends on the fees, so build the group again after simulating rather than changing fees on transactions that already have one.
+* **App calls:** Inner transactions are paid from the group's fees, and a Falcon signer's surcharge comes out of the same pool, so an app call whose fee covers its inner transactions when an ed25519 account sends it falls short when a Falcon account does. Pass an `extraMinFees` of 2 plus 1 for each inner transaction the call may make, counting those its inner app calls make. If it's too low, the simulation fails with algod's `group fee ... too small` error instead of returning a fee that's too low.
+* **Groups:** `groupUsage` covers the whole group, and fees pool across a group, so one transaction can pay the total. Put the extra fee on that transaction when simulating: 2 minimum fees for each Falcon signer in the group, plus 1 for each inner transaction. A group ID depends on the fees, so build the group again after simulating rather than changing fees on transactions that already have one.
+* **Low balances:** The extra fee is only simulated, but the payer has to cover it: if it would take the payer below its minimum balance, the simulation fails.
 * **Unknown account types:** If a wallet doesn't advertise an account's empty signature, `emptyTransactionSigner` leaves the signature off and the simulation counts the sender as an ed25519 account.
 * **Per-byte fees:** Under congestion, algod suggests a fee per byte, which algosdk sizes for an ed25519 signature. A Falcon public key and signature add about 3 KB that it doesn't count.
 {% endhint %}
