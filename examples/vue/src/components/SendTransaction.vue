@@ -11,10 +11,18 @@ async function estimateFee(
   client: algosdk.Algodv2,
   txn: algosdk.Transaction,
   emptySigner: algosdk.TransactionSigner,
-  minFee: bigint
+  minFee: bigint,
+  // Extra minimum fees to simulate with: 2 covers a Falcon signer. For an app call, add 1 for
+  // each inner transaction it may make
+  extraMinFees = 2
 ) {
+  // Simulate a copy that pays enough for every transaction to run, since groupUsage only
+  // counts the transactions that ran
+  const simTxn = algosdk.decodeUnsignedTransaction(algosdk.encodeUnsignedTransaction(txn))
+  simTxn.fee = txn.fee + BigInt(extraMinFees) * minFee
+
   const atc = new algosdk.AtomicTransactionComposer()
-  atc.addTransaction({ txn, signer: emptySigner })
+  atc.addTransaction({ txn: simTxn, signer: emptySigner })
   const { simulateResponse } = await atc.simulate(
     client,
     new algosdk.modelsv2.SimulateRequest({
@@ -24,8 +32,10 @@ async function estimateFee(
     })
   )
 
+  // A failed simulation under-reports, so don't return a fee from it
+  const { groupUsage, failedAt, failureMessage } = simulateResponse.txnGroups[0]
+  if (failedAt) throw new Error(`Simulation failed: ${failureMessage}`)
   // groupUsage is in millionths of the min fee
-  const { groupUsage } = simulateResponse.txnGroups[0]
   if (groupUsage === undefined) return txn.fee
   const fee = BigInt(Math.ceil((groupUsage * Number(minFee)) / 1_000_000))
 
