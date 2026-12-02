@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * End to end on AlgoKit LocalNet (`algokit localnet start`), skipped unless LOCALNET_E2E is set:
  * LOCALNET_E2E=1 pnpm --filter @txnlab/use-wallet-passkey test -- localnet

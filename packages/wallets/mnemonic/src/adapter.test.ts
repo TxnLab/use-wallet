@@ -79,7 +79,7 @@ describe('MnemonicAdapter', () => {
     vi.stubGlobal('localStorage', mockLocalStorage)
 
     // Mnemonic prompt
-    global.prompt = vi.fn().mockReturnValue(ACCOUNT_MNEMONIC)
+    globalThis.prompt = vi.fn().mockReturnValue(ACCOUNT_MNEMONIC)
 
     const harness = createTestHarness(WALLET_ID)
     store = harness.store
@@ -89,7 +89,7 @@ describe('MnemonicAdapter', () => {
   })
 
   afterEach(async () => {
-    global.prompt = vi.fn()
+    globalThis.prompt = vi.fn()
     await wallet.disconnect()
     vi.unstubAllGlobals()
   })
@@ -193,7 +193,7 @@ describe('MnemonicAdapter', () => {
 
     it('should disconnect if resuming the session failed and persistToStorage is enabled', async () => {
       // No mnemonic in storage, empty prompt
-      global.prompt = vi.fn().mockReturnValue('')
+      globalThis.prompt = vi.fn().mockReturnValue('')
 
       const walletState: WalletState = {
         accounts: [account1],
@@ -376,7 +376,7 @@ describe('MnemonicAdapter', () => {
     it('should save mnemonic into localStorage', async () => {
       await wallet.connect()
 
-      expect(global.prompt).toHaveBeenCalledTimes(0)
+      expect(globalThis.prompt).toHaveBeenCalledTimes(0)
       expect(mockLocalStorage.setItem).toHaveBeenCalledWith(
         LOCAL_STORAGE_MNEMONIC_KEY,
         MOCK_ACCOUNT_MNEMONIC

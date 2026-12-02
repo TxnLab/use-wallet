@@ -48,15 +48,21 @@ const mockWeb3AuthSFA = {
 }
 
 vi.mock('@web3auth/modal', () => ({
-  Web3Auth: vi.fn(() => mockWeb3Auth)
+  Web3Auth: vi.fn(function () {
+    return mockWeb3Auth
+  })
 }))
 
 vi.mock('@web3auth/single-factor-auth', () => ({
-  Web3Auth: vi.fn(() => mockWeb3AuthSFA)
+  Web3Auth: vi.fn(function () {
+    return mockWeb3AuthSFA
+  })
 }))
 
 vi.mock('@web3auth/base-provider', () => ({
-  CommonPrivateKeyProvider: vi.fn(() => ({}))
+  CommonPrivateKeyProvider: vi.fn(function () {
+    return {}
+  })
 }))
 
 const WALLET_ID = 'web3auth'

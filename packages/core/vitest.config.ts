@@ -1,6 +1,12 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  resolve: {
+    // Source files import each other as `src/...` (tsconfig `baseUrl`). Vitest 4 no
+    // longer falls back to resolving bare specifiers from the project root.
+    alias: [{ find: /^src\//, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }]
+  },
   test: {
     name: 'use-wallet',
     dir: './src',

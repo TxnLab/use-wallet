@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { createHash } from 'node:crypto'
 import algosdk from 'algosdk'
 import canonicalize from 'canonicalize'
