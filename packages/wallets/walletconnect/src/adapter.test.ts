@@ -45,7 +45,9 @@ const mockModal = {
 
 vi.mock('@walletconnect/modal', () => {
   return {
-    WalletConnectModal: vi.fn(() => mockModal)
+    WalletConnectModal: vi.fn(function () {
+      return mockModal
+    })
   }
 })
 

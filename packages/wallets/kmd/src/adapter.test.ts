@@ -26,7 +26,9 @@ vi.mock('algosdk', async (importOriginal) => {
     ...module,
     default: {
       ...module,
-      Kmd: vi.fn(() => mockKmd)
+      Kmd: vi.fn(function () {
+        return mockKmd
+      })
     }
   }
 })
@@ -80,14 +82,14 @@ describe('KmdAdapter', () => {
     wallet = createWallet(accessor)
 
     // Password prompt
-    global.prompt = vi.fn().mockReturnValue(mockPassword)
+    globalThis.prompt = vi.fn().mockReturnValue(mockPassword)
 
     mockKmd.listWallets.mockResolvedValue({ wallets: [mockWallet] })
     mockKmd.initWalletHandle.mockResolvedValue({ wallet_handle_token: mockToken })
   })
 
   afterEach(async () => {
-    global.prompt = vi.fn()
+    globalThis.prompt = vi.fn()
     await wallet.disconnect()
   })
 
@@ -362,7 +364,7 @@ describe('KmdAdapter', () => {
 
   describe('getPassword', () => {
     it('should return empty string password when set', async () => {
-      global.prompt = vi.fn().mockReturnValue('')
+      globalThis.prompt = vi.fn().mockReturnValue('')
 
       // Recreate wallet so it picks up the new prompt
       wallet = createWallet(accessor)
@@ -374,19 +376,19 @@ describe('KmdAdapter', () => {
       await wallet.connect()
 
       // Prompt should only be called once (password is cached)
-      expect(global.prompt).toHaveBeenCalledTimes(1)
+      expect(globalThis.prompt).toHaveBeenCalledTimes(1)
       expect(mockKmd.initWalletHandle).toHaveBeenCalledWith(mockWallet.id, '')
     })
 
     it('should handle null from cancelled prompt', async () => {
-      global.prompt = vi.fn().mockReturnValue(null)
+      globalThis.prompt = vi.fn().mockReturnValue(null)
 
       wallet = createWallet(accessor)
 
       mockKmd.listKeys.mockResolvedValueOnce({ addresses: [account1.address] })
       await wallet.connect()
 
-      expect(global.prompt).toHaveBeenCalledTimes(1)
+      expect(globalThis.prompt).toHaveBeenCalledTimes(1)
       expect(mockKmd.initWalletHandle).toHaveBeenCalledWith(mockWallet.id, '')
     })
   })
@@ -404,7 +406,7 @@ describe('KmdAdapter', () => {
       mockKmd.listKeys.mockResolvedValueOnce({ addresses: [account1.address] })
       await wallet.connect()
 
-      expect(global.prompt).toHaveBeenCalledTimes(0)
+      expect(globalThis.prompt).toHaveBeenCalledTimes(0)
       expect(mockKmd.initWalletHandle).toHaveBeenCalledWith(mockWallet.id, customPassword)
     })
   })
