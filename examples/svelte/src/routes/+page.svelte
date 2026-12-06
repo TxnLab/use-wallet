@@ -1,7 +1,7 @@
 <script lang="ts">
-  import WalletList from '$lib/components/WalletList.svelte'
-  import ActiveWallet from '$lib/components/ActiveWallet.svelte'
-  import NetworkSwitch from '$lib/components/NetworkSwitch.svelte'
+  import WalletList from '#lib/components/WalletList.svelte'
+  import ActiveWallet from '#lib/components/ActiveWallet.svelte'
+  import NetworkSwitch from '#lib/components/NetworkSwitch.svelte'
 </script>
 
 <div class="min-h-screen bg-gray-50">
