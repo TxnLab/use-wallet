@@ -24,7 +24,7 @@ const mockExodus: Exodus = {
   signTxns: mockSignTxns
 }
 
-Object.defineProperty(global, 'window', {
+Object.defineProperty(globalThis, 'window', {
   value: {
     algorand: mockExodus
   }

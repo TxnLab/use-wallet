@@ -11,10 +11,12 @@ vi.mock('@txnlab/use-wallet', async (importOriginal) => {
   const module = await importOriginal<typeof import('@txnlab/use-wallet')>()
   return {
     ...module,
-    WalletManager: vi.fn().mockImplementation(() => ({
-      algodClient: mockAlgodClient,
-      resumeSessions: vi.fn().mockResolvedValue(undefined)
-    }))
+    WalletManager: vi.fn().mockImplementation(function () {
+      return {
+        algodClient: mockAlgodClient,
+        resumeSessions: vi.fn().mockResolvedValue(undefined)
+      }
+    })
   }
 })
 

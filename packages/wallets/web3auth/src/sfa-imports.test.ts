@@ -24,11 +24,15 @@ const mockWeb3AuthSFA = {
 }
 
 vi.mock('@web3auth/single-factor-auth', () => ({
-  Web3Auth: vi.fn(() => mockWeb3AuthSFA)
+  Web3Auth: vi.fn(function () {
+    return mockWeb3AuthSFA
+  })
 }))
 
 vi.mock('@web3auth/base-provider', () => ({
-  CommonPrivateKeyProvider: vi.fn(() => ({}))
+  CommonPrivateKeyProvider: vi.fn(function () {
+    return {}
+  })
 }))
 
 describe('Web3AuthAdapter Single Factor Auth imports', () => {

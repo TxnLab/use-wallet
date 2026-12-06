@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import algosdk from 'algosdk'
 import { generateKey } from 'falcon-1024'
 import { sha512_256 } from '@noble/hashes/sha2'
