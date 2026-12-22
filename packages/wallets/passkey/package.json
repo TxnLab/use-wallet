@@ -34,14 +34,14 @@
     "algosdk": "^3.7.0"
   },
   "dependencies": {
-    "@noble/hashes": "1.8.0",
+    "@noble/hashes": "1.8.2",
     "canonicalize": "5.1.0"
   },
   "devDependencies": {
     "@txnlab/use-wallet": "workspace:*",
     "algosdk": "3.9.0",
     "falcon-1024": "0.2.0",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.11",
     "typescript": "5.9.3"
   },
   "scripts": {
