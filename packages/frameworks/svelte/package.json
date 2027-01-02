@@ -49,8 +49,8 @@
   "devDependencies": {
     "@testing-library/svelte": "5.4.2",
     "algosdk": "3.9.0",
-    "svelte": "5.59.2",
-    "tsdown": "0.23.7",
+    "svelte": "5.63.1",
+    "tsdown": "0.23.13",
     "typescript": "5.9.3"
   },
   "peerDependencies": {
