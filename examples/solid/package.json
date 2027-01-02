@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@galaxypay/use-wallet-lute": "1.1.0",
-    "@noble/ed25519": "3.2.0",
+    "@noble/ed25519": "3.3.0",
     "@perawallet/use-wallet-pera": "1.0.0",
     "@txnlab/use-wallet": "workspace:*",
     "@txnlab/use-wallet-defly": "workspace:*",
@@ -26,7 +26,7 @@
     "algosdk": "3.9.0",
     "canonicalize": "5.1.0",
     "falcon-1024": "0.2.0",
-    "solid-js": "1.9.20"
+    "solid-js": "1.9.21"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
